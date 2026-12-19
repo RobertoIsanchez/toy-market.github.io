@@ -2,5 +2,11 @@
   "_ayuda": "Solo anota lo que NO este disponible. Quita el guion bajo del numero para activar cada ejemplo.",
   "_4": "vendido",
   "_7": { "estado": "oferta", "oferta": 350 },
+  "1": "revision",
+  "2": "revision",
+  "3": "revision",
+  "4": "revision",
+  "5": "revision",
+  "6": "revision",
   "_L6": { "estado": "oferta", "oferta": 3000, "nota": "Oferta por el lote completo" }
 }
