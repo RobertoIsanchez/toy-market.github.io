@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e4eefb;--card:#fff;--ink:#16161a;--mute:#7a7a85;--line:#eceaf0;--accent:#e8412c;--ok:#1f9d55;--wait:#c27a00;--sold:#c0392b}
+:root{--bg:#e4eefb;--card:#fff;--ink:#16161a;--mute:#7a7a85;--line:#eceaf0;--accent:#e8412c;--ok:#1f9d55;--wait:#c27a00;--sold:#c0392b;--rev:#6b6b76}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .app{display:flex;max-width:1240px;margin:0 auto;min-height:100vh;background:#17171a;padding:12px;gap:12px}
 @media(min-width:900px){body{padding:28px 20px}.app{min-height:0;border-radius:32px;box-shadow:0 30px 70px rgba(30,60,120,.25)}}
@@ -25,9 +25,9 @@ h1{margin:0;font-size:1.7rem;letter-spacing:-.02em}.sub{margin:2px 0 0;color:var
 .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #1f9d5530}
 .mnav{display:flex;gap:8px;margin-top:14px}@media(min-width:900px){.mnav{display:none}}
 .mnav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:#f3f1f7;border-radius:12px;padding:9px;font-size:.78rem;font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:10px;margin:22px 0 6px}
 .stat{border-radius:18px;padding:14px 16px}.stat b{display:block;font-size:1.6rem;line-height:1}.stat span{font-size:.72rem;color:#3d3d46}
-.s1{background:#d6f0de}.s2{background:#fdf0b8}.s3{background:#f8d3cf}
+.s1{background:#d6f0de}.s2{background:#fdf0b8}.s3{background:#f8d3cf}.s4{background:#e4e4e9}
 .sec{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:26px 0 12px;flex-wrap:wrap;scroll-margin-top:16px}
 .sec h2{margin:0;font-size:1.25rem}.sec p{margin:2px 0 0;font-size:.76rem;color:var(--mute)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -37,13 +37,13 @@ h1{margin:0;font-size:1.7rem;letter-spacing:-.02em}.sub{margin:2px 0 0;color:var
 @media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}@media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{border-radius:20px;padding:8px;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s}
 .card:hover{transform:translateY(-3px)}
-.card.disponible{background:#d6f0de}.card.oferta{background:#fdf0b8}.card.vendido,.card.roto{background:#f8d3cf}
+.card.disponible{background:#d6f0de}.card.oferta{background:#fdf0b8}.card.vendido,.card.roto{background:#f8d3cf}.card.revision{background:#e4e4e9}
 .ph{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#ddd}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .no{position:absolute;bottom:8px;left:8px;background:rgba(23,23,26,.78);color:#fff;font-size:.66rem;padding:2px 9px;border-radius:99px}
 .st{position:absolute;top:8px;right:8px;font-size:.66rem;font-weight:600;background:rgba(255,255,255,.95);padding:3px 10px 3px 8px;border-radius:99px;display:inline-flex;align-items:center}
 .st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
-.disponible .st{color:var(--ok)}.oferta .st{color:var(--wait)}.vendido .st,.roto .st{color:var(--sold)}
+.disponible .st{color:var(--ok)}.oferta .st{color:var(--wait)}.vendido .st,.roto .st{color:var(--sold)}.revision .st{color:var(--rev)}.revision .ph img{opacity:.7}
 .vendido .ph img,.roto .ph img{filter:grayscale(1);opacity:.5}
 .info{padding:10px 6px 6px}.info b{display:block;font-size:.8rem;line-height:1.3;min-height:2.6em;font-weight:600}
 .price{font-size:1.05rem;font-weight:700;margin-top:6px}.old{font-size:.74rem;color:var(--mute);text-decoration:line-through;font-weight:400;margin-left:6px}
@@ -86,6 +86,7 @@ ul.inc{list-style:none;padding:0;margin:10px 0;font-size:.8rem}ul.inc li{display
 <li>Una oferta no aparta el producto ni obliga a nadie: la compra se concreta hasta que el vendedor entregue la pieza y reciba el pago en efectivo.</li>
 <li>Para superar una oferta, ofrece una cantidad mayor. En empate, gana la oferta que llegó primero.</li>
 <li>Si varias ofertas incluyen las mismas piezas (por ejemplo el MEGA lote y otro lote o una pieza suelta), gana la de mayor monto total. Una oferta por un lote se compara contra la suma de las ofertas recibidas por las piezas que incluye; si la supera, gana el lote. En empate, gana la oferta del lote completo.</li>
+<li><b>En revisión</b>: el producto se está verificando (por ejemplo, que funcione) y por ahora no recibe ofertas; cuando esté listo volverá a Disponible.</li>
 <li>Si se vende una pieza de un lote, el lote se desarma y las demás piezas se venden sueltas a su precio.</li>
 <li>Precios en MXN. Un producto marcado Vendido ya no está disponible.</li></ul></details>
   <div class="stats" id="stats"></div>
@@ -140,12 +141,13 @@ const CATS={all:"Todo",n:"Nintendo",s:"Star Wars",h:"Hot Wheels",f:"Funko y más
 const BY={};ITEMS.forEach(i=>BY[i[0]]=i);
 const $=s=>document.querySelector(s), money=n=>"$"+n.toLocaleString("es-MX");
 let STATUS={}, cat="all", onlyAvail=false;
-const LBL={disponible:"Disponible",oferta:"Con oferta",vendido:"Vendido",roto:"No disponible"};
+const LBL={disponible:"Disponible",oferta:"Con oferta",vendido:"Vendido",roto:"No disponible",revision:"En revisión"};
 
+const norm=x=>{x=x||"disponible";return x==="apartado"?"oferta":x==="revisión"?"revision":x};
 function own(key){
   const v=STATUS[key]; if(!v) return {s:"disponible",nota:"",of:0};
-  if(typeof v==="string") return {s:v==="apartado"?"oferta":v,nota:"",of:0};
-  const e=v.estado==="apartado"?"oferta":(v.estado||"disponible");
+  if(typeof v==="string") return {s:norm(v),nota:"",of:0};
+  const e=norm(v.estado);
   return {s:e,nota:v.nota||"",of:+v.oferta||0};
 }
 function st(key){
@@ -163,6 +165,8 @@ function lotSt(l){
   if(STATUS["L"+l[0]]) return own("L"+l[0]);
   const lst=a=>a.length>4?a.slice(0,4).join(", ")+"…":a.join(", ");
   const sold=l[3].filter(n=>st(n).s==="vendido"), off=l[3].filter(n=>st(n).s==="oferta");
+  const rev=l[3].filter(n=>st(n).s==="revision");
+  if(!sold.length&&rev.length) return {s:"revision",nota:(rev.length>1?"Las piezas No. ":"La pieza No. ")+lst(rev)+(rev.length>1?" están en revisión":" está en revisión")+"; el lote no recibe ofertas por ahora.",of:0};
   if(sold.length) return {s:"roto",nota:(sold.length>1?"Ya se vendieron las piezas No. ":"Ya se vendió la pieza No. ")+lst(sold)+"; las demás se venden sueltas.",of:0};
   if(off.length) return {s:"oferta",nota:(off.length>1?"Las piezas No. ":"La pieza No. ")+lst(off)+(off.length>1?" tienen oferta":" tiene oferta")+". Gana la oferta de mayor monto total (ver reglas).",of:0};
   return {s:"disponible",nota:"",of:0};
@@ -170,8 +174,8 @@ function lotSt(l){
 const apart=l=>l[3].reduce((a,n)=>a+BY[n][2],0);
 
 function render(){
-  const c={disponible:0,oferta:0,vendido:0};ITEMS.forEach(i=>c[st(i[0]).s]=(c[st(i[0]).s]||0)+1);
-  $("#stats").innerHTML=`<div class="stat s1"><b>${c.disponible}</b><span>Disponibles</span></div><div class="stat s2"><b>${c.oferta}</b><span>Con oferta</span></div><div class="stat s3"><b>${c.vendido}</b><span>Vendidos</span></div>`;
+  const c={disponible:0,oferta:0,vendido:0,revision:0};ITEMS.forEach(i=>c[st(i[0]).s]=(c[st(i[0]).s]||0)+1);
+  $("#stats").innerHTML=`<div class="stat s1"><b>${c.disponible}</b><span>Disponibles</span></div><div class="stat s2"><b>${c.oferta}</b><span>Con oferta</span></div><div class="stat s3"><b>${c.vendido}</b><span>Vendidos</span></div>${c.revision?`<div class="stat s4"><b>${c.revision}</b><span>En revisión</span></div>`:""}`;
   $("#chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${cat===k?"on":""}" data-c="${k}">${v}</button>`).join("")
    +`<button class="chip ${onlyAvail?"on":""}" data-a="1">Solo disponibles</button>`;
   $("#lots").innerHTML=LOTS.filter(l=>!onlyAvail||lotSt(l).s==="disponible").map(l=>{
@@ -189,10 +193,10 @@ function showItem(kind,id){
   if(kind==="i"){const i=BY[id];title=i[1];price=i[2];s=st(id);imgs=[...Array(i[4])].map((_,k)=>`img/${id}-${k+1}.jpg`);label=`No. ${id} (${title})`;}
   else{const l=LOTS.find(x=>x[0]===id);title=l[1];price=l[2];s=lotSt(l);imgs=l[3].slice(0,6).map(n=>`img/${n}-1.jpg`);label=`Lote ${id} (${title})`;old=`<span class="old">${money(apart(l))}</span>`;
     extra=`<ul class="inc">${l[3].map(n=>{const x=BY[n],q=st(n).s;return `<li><span>No. ${n} · ${x[1]}${q!=="disponible"?` <small>(${LBL[q]})</small>`:""}</span><b>${money(x[2])}</b></li>`}).join("")}</ul>`;}
-  const min=kind==="l"?price:0, dead=s.s==="vendido"||s.s==="roto", col=s.s==="disponible"?"ok":s.s==="oferta"?"wait":"sold";
+  const min=kind==="l"?price:0, dead=s.s==="vendido"||s.s==="roto"||s.s==="revision", col=s.s==="disponible"?"ok":s.s==="oferta"?"wait":s.s==="revision"?"rev":"sold";
   d.innerHTML=`<button class="x" onclick="dlg.close()">✕</button><div class="slides">${imgs.map(u=>`<img src="${u}" alt="">`).join("")}</div>
   <div class="body"><h3>${title}</h3><div class="price">${money(price)}${old} <span class="st" style="position:static;color:#fff;background:var(--${col})">${LBL[s.s]}</span></div>
-  ${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/price*100)}% del precio</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}${extra}
+  ${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/price*100)}% del precio</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}${s.s==="revision"?`<div class="note" style="color:var(--rev)">Este producto está en revisión (por ejemplo, para verificar que funcione). Por ahora no recibe ofertas.</div>`:""}${extra}
   <div class="row">${s.of>=price?"":`<button class="btn" id="b1" ${dead?"disabled":""}>Ofrecer ${money(price)} (100%)</button>`}<button class="btn alt" id="b2" ${dead?"disabled":""}>${s.of?"Ofrecer más de "+money(s.of):(kind==="l"?"Ofrecer una cantidad mayor":"Ofrecer otra cantidad")}</button></div>
   <div class="offer" id="of"><input id="nm" placeholder="Tu nombre"><input id="am" type="number" inputmode="numeric" placeholder="Tu oferta en MXN${min?" (mínimo "+money(min)+")":""}"><div class="err" id="er"></div><button class="btn" id="go">Enviar oferta por WhatsApp</button></div>
   <div class="foot" style="margin-top:12px">Tu oferta no aparta el producto. La compra se concreta hasta que el vendedor entregue la pieza y reciba el efectivo.</div></div>`;
