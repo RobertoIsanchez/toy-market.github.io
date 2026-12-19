@@ -1,0 +1,12 @@
+CÓMO SUBIRLO A GITHUB PAGES
+1. Crea un repositorio público (ej. "mercado") y sube TODO: index.html, status.json y la carpeta img/.
+2. Settings > Pages > Source: "Deploy from a branch" > main / (root) > Save.
+3. Tu liga: https://TU-USUARIO.github.io/mercado/
+4. En index.html cambia WHATSAPP = "52" + tu número de 10 dígitos.
+
+CAMBIAR ESTADOS EL DÍA DEL MERCADO (desde el celular, en github.com)
+Abre status.json > lápiz (editar) > cambia y "Commit changes". En ~1 min la página se actualiza sola.
+  "4": "vendido"
+  "7": { "estado": "apartado", "nota": "Apartado hasta las 5 pm" }
+  "L6": "apartado"      (L = lote)
+Todo lo que no aparezca está "disponible". Los lotes se marcan solos si se vende o aparta una pieza.

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mercado de Juguetes · Catálogo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Catálogo de juguetes de colección con estado en vivo: disponible, apartado o vendido.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e4eefb;--card:#fff;--ink:#16161a;--mute:#7a7a85;--line:#eceaf0;--accent:#e8412c;--ok:#1f9d55;--wait:#c27a00;--sold:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.app{display:flex;max-width:1240px;margin:0 auto;min-height:100vh;background:#17171a;padding:12px;gap:12px}
+@media(min-width:900px){body{padding:28px 20px}.app{min-height:0;border-radius:32px;box-shadow:0 30px 70px rgba(30,60,120,.25)}}
+.side{width:76px;flex:none;display:none;flex-direction:column;align-items:center;gap:6px;padding:8px 0;position:sticky;top:20px;align-self:flex-start}
+@media(min-width:900px){.side{display:flex}}
+.logo{width:48px;height:48px;border-radius:15px;background:#f5efd2;display:grid;place-items:center;font-size:1.5rem;margin-bottom:22px}
+.side a{color:#9a9aa6;text-decoration:none;font-size:.6rem;text-align:center;padding:10px 4px;border-radius:12px;width:62px}
+.side a i{display:block;font-style:normal;font-size:1.25rem;margin-bottom:2px}.side a:hover{color:#fff;background:#26262b}
+.panel{flex:1;min-width:0;background:#fff;border-radius:22px;padding:20px 16px 26px}
+@media(min-width:900px){.panel{border-radius:26px;padding:28px 30px 34px}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{margin:0;font-size:1.7rem;letter-spacing:-.02em}.sub{margin:2px 0 0;color:var(--mute);font-size:.82rem}
+.live{display:flex;align-items:center;gap:7px;background:#eef3fb;border-radius:99px;padding:8px 14px;font-size:.72rem;color:var(--mute)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #1f9d5530}
+.mnav{display:flex;gap:8px;margin-top:14px}@media(min-width:900px){.mnav{display:none}}
+.mnav a{flex:1;text-align:center;text-decoration:none;color:var(--ink);background:#f3f1f7;border-radius:12px;padding:9px;font-size:.78rem;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px}
+.stat{border-radius:18px;padding:14px 16px}.stat b{display:block;font-size:1.6rem;line-height:1}.stat span{font-size:.72rem;color:#3d3d46}
+.s1{background:#d6f0de}.s2{background:#fdf0b8}.s3{background:#f8d3cf}
+.sec{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:26px 0 12px;flex-wrap:wrap;scroll-margin-top:16px}
+.sec h2{margin:0;font-size:1.25rem}.sec p{margin:2px 0 0;font-size:.76rem;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:6px 13px;font:inherit;font-size:.76rem;cursor:pointer}
+.chip.on{background:#17171a;color:#fff;border-color:#17171a}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr)}}@media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{border-radius:20px;padding:8px;cursor:pointer;display:flex;flex-direction:column;transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.card.disponible{background:#d6f0de}.card.oferta{background:#fdf0b8}.card.vendido,.card.roto{background:#f8d3cf}
+.ph{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:#ddd}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.no{position:absolute;bottom:8px;left:8px;background:rgba(23,23,26,.78);color:#fff;font-size:.66rem;padding:2px 9px;border-radius:99px}
+.st{position:absolute;top:8px;right:8px;font-size:.66rem;font-weight:600;background:rgba(255,255,255,.95);padding:3px 10px 3px 8px;border-radius:99px;display:inline-flex;align-items:center}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:5px}
+.disponible .st{color:var(--ok)}.oferta .st{color:var(--wait)}.vendido .st,.roto .st{color:var(--sold)}
+.vendido .ph img,.roto .ph img{filter:grayscale(1);opacity:.5}
+.info{padding:10px 6px 6px}.info b{display:block;font-size:.8rem;line-height:1.3;min-height:2.6em;font-weight:600}
+.price{font-size:1.05rem;font-weight:700;margin-top:6px}.old{font-size:.74rem;color:var(--mute);text-decoration:line-through;font-weight:400;margin-left:6px}
+.vendido .price,.roto .price{text-decoration:line-through;color:var(--mute)}
+.save{display:inline-block;background:#17171a;color:#fff;font-size:.66rem;padding:1px 8px;border-radius:99px;margin-left:6px;font-weight:600}
+.thumbs{display:flex;gap:2px;height:100%}.thumbs img{flex:1;min-width:0}
+.lots{display:grid;grid-template-columns:1fr;gap:12px}@media(min-width:760px){.lots{grid-template-columns:repeat(2,1fr)}}
+.lot{flex-direction:row}.lot .ph{width:40%;aspect-ratio:auto;min-height:150px;flex:none}.lot .info{flex:1;padding:6px 6px 6px 12px}
+.ofr{display:inline-block;margin-top:6px;background:#fff;border-radius:99px;padding:3px 10px;font-size:.72rem;font-weight:600;color:var(--wait)}
+.how{display:grid;grid-template-columns:1fr;gap:8px;margin-top:16px}@media(min-width:760px){.how{grid-template-columns:repeat(3,1fr)}}
+.how div{background:#f3f1f7;border-radius:14px;padding:11px 14px;font-size:.76rem;line-height:1.4}.how b{display:block;font-size:.8rem;margin-bottom:2px}
+.rules{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.76rem;line-height:1.5}.rules summary{font-weight:700;font-size:.82rem;cursor:pointer}.rules ul{margin:8px 0 0;padding-left:18px}.rules li{margin:4px 0}
+.err{color:var(--sold);font-size:.74rem;display:none}
+.note{font-size:.72rem;color:var(--wait);margin-top:4px}
+dialog{border:0;border-radius:24px;padding:0;width:min(520px,94vw);max-height:92vh;background:#fff;color:var(--ink)}
+dialog::backdrop{background:rgba(10,10,20,.65)}
+.x{position:absolute;right:12px;top:12px;z-index:2;border:0;background:rgba(23,23,26,.7);color:#fff;width:34px;height:34px;border-radius:50%;font-size:1rem;cursor:pointer}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#111}
+.slides img{width:100%;flex:none;scroll-snap-align:center;max-height:58vh;object-fit:contain}
+.body{padding:16px 20px 20px}.body h3{margin:0 0 4px;font-size:1.05rem}
+ul.inc{list-style:none;padding:0;margin:10px 0;font-size:.8rem}ul.inc li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn{flex:1;min-width:130px;border:0;border-radius:14px;padding:13px;font:inherit;font-weight:600;font-size:.86rem;cursor:pointer;background:#17171a;color:#fff}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid #d8d6de}.btn:disabled{opacity:.35;cursor:not-allowed}
+.offer{display:none;margin-top:12px;gap:8px;flex-direction:column}.offer.show{display:flex}
+.offer input{padding:12px;border:1px solid #d8d6de;border-radius:12px;font:inherit}
+.foot{margin-top:30px;color:var(--mute);font-size:.72rem;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="side"><div class="logo">🤖</div><a href="#piezas"><i>▦</i>Piezas</a><a href="#lotes"><i>❖</i>Lotes</a></nav>
+<div class="panel">
+  <div class="top"><div><h1>Catálogo</h1><p class="sub">Mercado de juguetes · Toca un producto para ver fotos y dejar tu oferta</p></div><div class="live" id="upd">Estado en vivo</div></div>
+  <div class="mnav"><a href="#piezas">Piezas sueltas</a><a href="#lotes">Lotes</a></div>
+  <div class="how"><div><b>1 · Deja tu oferta</b>Toca una pieza y envía tu oferta por WhatsApp. <b>No es una compra.</b></div><div><b>2 · Mira la mejor oferta</b>Se muestra la oferta más alta. Si quieres el producto, <b>mejora la oferta.</b></div><div><b>3 · Se concreta al entregar</b>La venta se cierra hasta que el vendedor lleve el producto y reciba el efectivo.</div></div>
+  <details class="rules" open><summary>Reglas del puesto</summary><ul>
+<li>No se reciben ofertas menores al <b>80 %</b> del precio publicado.</li>
+<li>El vendedor puede aceptar, rechazar o contraofertar cualquier oferta recibida, y actualiza la página cuando le sea posible; puede haber demora.</li>
+<li>Una oferta no aparta el producto ni obliga a nadie: la compra se concreta hasta que el vendedor entregue la pieza y reciba el pago en efectivo.</li>
+<li>Para superar una oferta, ofrece una cantidad mayor. En empate, gana la oferta que llegó primero.</li>
+<li>Si varias ofertas incluyen las mismas piezas (por ejemplo el MEGA lote y otro lote o una pieza suelta), gana la de mayor monto total. Una oferta por un lote se compara contra la suma de las ofertas recibidas por las piezas que incluye; si la supera, gana el lote. En empate, gana la oferta del lote completo.</li>
+<li>Si se vende una pieza de un lote, el lote se desarma y las demás piezas se venden sueltas a su precio.</li>
+<li>Precios en MXN. Un producto marcado Vendido ya no está disponible.</li></ul></details>
+  <div class="stats" id="stats"></div>
+  <div class="sec" id="piezas"><div><h2>Piezas sueltas</h2><p>Precios en MXN</p></div><div class="chips" id="chips"></div></div>
+  <div class="grid" id="grid"></div>
+  <div class="sec" id="lotes"><div><h2>Lotes con descuento</h2><p>Compra varias piezas juntas y ahorra. Si una pieza ya se vendió, el lote se marca como no disponible.</p></div></div>
+  <div class="lots" id="lots"></div>
+  </div></div>
+<dialog id="dlg"></dialog>
+
+<script>
+/* ====== CONFIGURA ESTO ====== */
+const WHATSAPP = "8448588174";   // tu número con lada país: 52 + 10 dígitos
+const VENDEDOR = "Hola";            // saludo inicial del mensaje
+/* ============================ */
+
+// [no, nombre, precio, categoría, #fotos]  cat: n=Nintendo s=Star Wars h=Hot Wheels f=Funko/otros
+const ITEMS=[
+[1,"Nintendo 3DS · Edición Zelda 25 Aniversario",5200,"n",2],[2,"Pokémon HeartGold · Nintendo DS",4600,"n",2],
+[3,"Metal Gear Solid: Snake Eater 3D",900,"n",1],[4,"Zelda: Ocarina of Time 3D",900,"n",1],[5,"Zelda: A Link Between Worlds",900,"n",1],
+[6,"Super Street Fighter IV 3D Edition",500,"n",1],[7,"World of Nintendo · Link (Wind Waker)",400,"n",1],
+[8,"Micro Galaxy · AT-ST Raider #0012",1000,"s",1],[9,"Micro Galaxy · TIE Fighter #0010",600,"s",1],
+[10,"Micro Galaxy · X-Wing de Luke #0015",500,"s",1],[11,"Micro Galaxy · Starship Boba Fett #0021",800,"s",1],
+[12,"LEGO 75370 · Stormtrooper Mech",500,"s",1],[13,"LEGO 75125 · Resistance X-Wing",400,"s",1],[14,"LEGO 75126 · First Order Snowspeeder",400,"s",1],
+[15,"Hot Wheels 50 Aniv. · Bone Shaker",200,"h",1],[16,"Hot Wheels 50 Aniv. · '68 Dodge Dart",200,"h",1],
+[17,"Stormtrooper · Star Wars",300,"s",1],[18,"Black Series Titanium · Phasma + Stormtrooper",350,"s",1],
+[19,"Black Series Titanium · Kylo Ren + Poe",350,"s",1],[20,"Darth Vader 12\" (Hasbro)",350,"s",1],
+[21,"Kylo Ren 6\" (Force Awakens)",250,"s",1],[22,"Darth Vader 6\"",250,"s",1],
+[23,"The Child (Mandalorian) Black Series",350,"s",1],[24,"Funko Pop! BB-8 #196",450,"f",1],
+[25,"Funko Pop! The Flash #208",350,"f",1],[26,"DC · Flash + Reverse-Flash (sueltos)",500,"f",1],
+[27,"Assassin's Creed · Vision",300,"f",1],[28,"HW Starships · Jedi Interceptor Kenobi #05",750,"s",1],
+[29,"HW Starships · Transporter vs X-Wing",400,"s",1],[30,"HW Starships · Millennium Falcon",400,"s",1],
+[31,"HW Starships · Slave I",300,"s",1],[32,"HW Starships · Jedi Starfighter Kenobi",350,"s",1],
+[33,"HW Starships · TIE Fighter",300,"s",1],[34,"HW Starships · X-Wing Red 5",400,"s",1],
+[35,"HW Starships · X-Wing Red 5 (Force Awakens)",400,"s",1],[36,"HW Starships · Special Forces TIE Fighter",350,"s",1],
+[37,"HW Starships · BB-8 (Character Car)",250,"s",1]];
+// [id, nombre, precio lote, piezas]  (precio por separado se calcula)
+const LOTS=[
+[1,"Lote Zelda · 2 juegos 3DS + figura",1950,[4,5,7]],
+[2,"Zelda Completo · Consola 3DS + 2 juegos + figura",6950,[1,4,5,7]],
+[3,"Juegos 3DS · Zelda ×2 + Metal Gear + Street Fighter",2850,[3,4,5,6]],
+[4,"Micro Galaxy Squadron · 4 naves",2600,[8,9,10,11]],
+[5,"LEGO Star Wars · Mech + X-Wing + Snowspeeder",1150,[12,13,14]],
+[6,"Hot Wheels Starships · 9 naves",3300,[28,29,30,31,32,33,34,35,36]],
+[7,"Lado Oscuro · Darth Vader ×2 + Kylo Ren",750,[20,22,21]],
+[8,"Black Series Titanium · 3 sets",950,[18,19,23]],
+[9,"Hot Wheels 50 Aniversario Black & Gold",360,[15,16]],
+[10,"Funko + DC · BB-8, The Flash y Flash + Reverse-Flash",1150,[24,25,26]],
+[11,"MEGA Lote Star Wars · 25 piezas",9400,[8,9,10,11,12,13,14,17,18,19,20,21,22,23,24,28,29,30,31,32,33,34,35,36,37]]];
+
+const CATS={all:"Todo",n:"Nintendo",s:"Star Wars",h:"Hot Wheels",f:"Funko y más"};
+const BY={};ITEMS.forEach(i=>BY[i[0]]=i);
+const $=s=>document.querySelector(s), money=n=>"$"+n.toLocaleString("es-MX");
+let STATUS={}, cat="all", onlyAvail=false;
+const LBL={disponible:"Disponible",oferta:"Con oferta",vendido:"Vendido",roto:"No disponible"};
+
+function own(key){
+  const v=STATUS[key]; if(!v) return {s:"disponible",nota:"",of:0};
+  if(typeof v==="string") return {s:v==="apartado"?"oferta":v,nota:"",of:0};
+  const e=v.estado==="apartado"?"oferta":(v.estado||"disponible");
+  return {s:e,nota:v.nota||"",of:+v.oferta||0};
+}
+function st(key){
+  const o=own(key);
+  if(typeof key!=="number"||o.s!=="disponible") return o;
+  let res=o; // una pieza sin estado propio hereda el de los lotes que la incluyen (vendido > oferta)
+  for(const l of LOTS){ if(!l[3].includes(key)) continue;
+    const L=own("L"+l[0]);
+    if(L.s==="vendido") return {s:"vendido",nota:"Vendida dentro del Lote "+l[0],of:0};
+    if(L.s==="oferta"&&res.s==="disponible") res={s:"oferta",nota:"Incluida en el Lote "+l[0]+(L.of?" con oferta de "+money(L.of):" con oferta"),of:0};
+  }
+  return res;
+}
+function lotSt(l){
+  if(STATUS["L"+l[0]]) return own("L"+l[0]);
+  const lst=a=>a.length>4?a.slice(0,4).join(", ")+"…":a.join(", ");
+  const sold=l[3].filter(n=>st(n).s==="vendido"), off=l[3].filter(n=>st(n).s==="oferta");
+  if(sold.length) return {s:"roto",nota:(sold.length>1?"Ya se vendieron las piezas No. ":"Ya se vendió la pieza No. ")+lst(sold)+"; las demás se venden sueltas.",of:0};
+  if(off.length) return {s:"oferta",nota:(off.length>1?"Las piezas No. ":"La pieza No. ")+lst(off)+(off.length>1?" tienen oferta":" tiene oferta")+". Gana la oferta de mayor monto total (ver reglas).",of:0};
+  return {s:"disponible",nota:"",of:0};
+}
+const apart=l=>l[3].reduce((a,n)=>a+BY[n][2],0);
+
+function render(){
+  const c={disponible:0,oferta:0,vendido:0};ITEMS.forEach(i=>c[st(i[0]).s]=(c[st(i[0]).s]||0)+1);
+  $("#stats").innerHTML=`<div class="stat s1"><b>${c.disponible}</b><span>Disponibles</span></div><div class="stat s2"><b>${c.oferta}</b><span>Con oferta</span></div><div class="stat s3"><b>${c.vendido}</b><span>Vendidos</span></div>`;
+  $("#chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${cat===k?"on":""}" data-c="${k}">${v}</button>`).join("")
+   +`<button class="chip ${onlyAvail?"on":""}" data-a="1">Solo disponibles</button>`;
+  $("#lots").innerHTML=LOTS.filter(l=>!onlyAvail||lotSt(l).s==="disponible").map(l=>{
+    const s=lotSt(l),sep=apart(l),pct=Math.round((1-l[2]/sep)*100);
+    return `<div class="card lot ${s.s}" data-l="${l[0]}"><div class="ph"><div class="thumbs">${l[3].slice(0,3).map(n=>`<img loading="lazy" src="img/${n}-1.jpg" alt="">`).join("")}</div><span class="st">${LBL[s.s]}</span></div>
+    <div class="info"><b>${l[1]}</b><div class="price">${money(l[2])}<span class="old">${money(sep)}</span><span class="save">-${pct}%</span></div><div style="font-size:.72rem;color:var(--mute)">${l[3].length} piezas</div>${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/l[2]*100)}%</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}</div></div>`}).join("");
+  $("#grid").innerHTML=ITEMS.filter(i=>(cat==="all"||i[3]===cat)&&(!onlyAvail||st(i[0]).s==="disponible")).map(i=>{
+    const s=st(i[0]);
+    return `<div class="card c-${i[3]} ${s.s}" data-i="${i[0]}"><div class="ph"><img loading="lazy" src="img/${i[0]}-1.jpg" alt="${i[1]}"><span class="no">No. ${i[0]}</span><span class="st">${LBL[s.s]}</span></div>
+    <div class="info"><b>${i[1]}</b><div class="price">${money(i[2])}</div>${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/i[2]*100)}%</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}</div></div>`}).join("");
+}
+
+function showItem(kind,id){
+  const d=$("#dlg"); let title,price,s,imgs,extra="",label,old="";
+  if(kind==="i"){const i=BY[id];title=i[1];price=i[2];s=st(id);imgs=[...Array(i[4])].map((_,k)=>`img/${id}-${k+1}.jpg`);label=`No. ${id} (${title})`;}
+  else{const l=LOTS.find(x=>x[0]===id);title=l[1];price=l[2];s=lotSt(l);imgs=l[3].slice(0,6).map(n=>`img/${n}-1.jpg`);label=`Lote ${id} (${title})`;old=`<span class="old">${money(apart(l))}</span>`;
+    extra=`<ul class="inc">${l[3].map(n=>{const x=BY[n],q=st(n).s;return `<li><span>No. ${n} · ${x[1]}${q!=="disponible"?` <small>(${LBL[q]})</small>`:""}</span><b>${money(x[2])}</b></li>`}).join("")}</ul>`;}
+  const min=Math.ceil(price*0.8), dead=s.s==="vendido"||s.s==="roto", col=s.s==="disponible"?"ok":s.s==="oferta"?"wait":"sold";
+  d.innerHTML=`<button class="x" onclick="dlg.close()">✕</button><div class="slides">${imgs.map(u=>`<img src="${u}" alt="">`).join("")}</div>
+  <div class="body"><h3>${title}</h3><div class="price">${money(price)}${old} <span class="st" style="position:static;color:#fff;background:var(--${col})">${LBL[s.s]}</span></div>
+  ${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/price*100)}% del precio</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}${extra}
+  <div class="row">${s.of>=price?"":`<button class="btn" id="b1" ${dead?"disabled":""}>Ofrecer ${money(price)} (100%)</button>`}<button class="btn alt" id="b2" ${dead?"disabled":""}>${s.of?"Ofrecer más de "+money(s.of):"Ofrecer otra cantidad"}</button></div>
+  <div class="offer" id="of"><input id="nm" placeholder="Tu nombre"><input id="am" type="number" inputmode="numeric" placeholder="Tu oferta en MXN (mínimo ${money(min)})"><div class="err" id="er"></div><button class="btn" id="go">Enviar oferta por WhatsApp</button></div>
+  <div class="foot" style="margin-top:12px">Tu oferta no aparta el producto. La compra se concreta hasta que el vendedor entregue la pieza y reciba el efectivo.</div></div>`;
+  const send=(a,n)=>open_wa(`${VENDEDOR}, soy ${n||"un comprador"}. Dejo mi oferta de ${money(a)} por ${label} (precio ${money(price)}). Entiendo que la compra se concreta hasta que entregues el producto y recibas el efectivo.`);
+  if($("#b1"))$("#b1").onclick=()=>{if(s.of>=price)return;send(price,"")};
+  $("#b2").onclick=()=>$("#of").classList.add("show");
+  $("#go").onclick=()=>{const a=+$("#am").value,er=$("#er");if(!a)return $("#am").focus();
+    const msg=a<min?`No se reciben ofertas menores al 80% (${money(min)}).`:(s.of&&a<=s.of?`Tu oferta debe ser mayor a ${money(s.of)}.`:"");
+    if(msg){er.textContent=msg;er.style.display="block";return}er.style.display="none";send(a,$("#nm").value)};
+  d.showModal();
+}
+const open_wa=t=>window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`,"_blank");
+
+document.addEventListener("click",e=>{
+  const c=e.target.closest("[data-c]"),a=e.target.closest("[data-a]"),i=e.target.closest("[data-i]"),l=e.target.closest("[data-l]");
+  if(c){cat=c.dataset.c;render();paint()}else if(a){onlyAvail=!onlyAvail;render();paint()}
+  else if(i)showItem("i",+i.dataset.i);else if(l)showItem("l",+l.dataset.l);
+  else if(e.target===$("#dlg"))$("#dlg").close();
+});
+function paint(){const u=$("#upd");if(u)u.textContent="En vivo · actualizado "+new Date().toLocaleTimeString("es-MX",{hour:"2-digit",minute:"2-digit"})}
+async function load(){
+  try{const r=await fetch("status.json?t="+Date.now(),{cache:"no-store"});if(r.ok)STATUS=await r.json()}catch(e){}
+  if(!$("#dlg").open){render();paint()}
+}
+load();setInterval(load,45000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+</script>
+</body>
+</html>
