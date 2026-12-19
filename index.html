@@ -79,10 +79,10 @@ ul.inc{list-style:none;padding:0;margin:10px 0;font-size:.8rem}ul.inc li{display
 <div class="panel">
   <div class="top"><div><h1>Catálogo</h1><p class="sub">Mercado de juguetes · Toca un producto para ver fotos y dejar tu oferta</p></div><div class="live" id="upd">Estado en vivo</div></div>
   <div class="mnav"><a href="#piezas">Piezas sueltas</a><a href="#lotes">Lotes</a></div>
-  <div class="how"><div><b>1 · Deja tu oferta</b>Toca una pieza y envía tu oferta por WhatsApp. <b>No es una compra.</b></div><div><b>2 · Mira la mejor oferta</b>Se muestra la oferta más alta. Si quieres el producto, <b>mejora la oferta.</b></div><div><b>3 · Se concreta al entregar</b>La venta se cierra hasta que el vendedor lleve el producto y reciba el efectivo.</div></div>
+  <div class="how"><div><b>1 · Deja tu oferta</b>Toca una pieza y envía tu oferta por WhatsApp. No es una compra.</div><div><b>2 · Mira la mejor oferta</b>Aquí se muestra la oferta más alta. Si quieres el producto, ofrece más.</div><div><b>3 · Se concreta al entregar</b>La venta se cierra hasta que el vendedor lleve el producto y reciba el efectivo.</div></div>
   <details class="rules" open><summary>Reglas del puesto</summary><ul>
-<li>No se reciben ofertas menores al <b>80 %</b> del precio publicado.</li>
-<li>El vendedor puede aceptar, rechazar o contraofertar cualquier oferta recibida, y actualiza la página cuando le sea posible; puede haber demora.</li>
+<li>Puedes ofertar la cantidad que quieras. El vendedor puede <b>aceptar, rechazar o contraofertar</b> cualquier oferta, y actualiza la página cuando le sea posible y esté de acuerdo con una oferta; puede haber demora.</li>
+<li>Los lotes ya incluyen descuento, por lo que su oferta mínima es el <b>precio publicado del lote</b>.</li>
 <li>Una oferta no aparta el producto ni obliga a nadie: la compra se concreta hasta que el vendedor entregue la pieza y reciba el pago en efectivo.</li>
 <li>Para superar una oferta, ofrece una cantidad mayor. En empate, gana la oferta que llegó primero.</li>
 <li>Si varias ofertas incluyen las mismas piezas (por ejemplo el MEGA lote y otro lote o una pieza suelta), gana la de mayor monto total. Una oferta por un lote se compara contra la suma de las ofertas recibidas por las piezas que incluye; si la supera, gana el lote. En empate, gana la oferta del lote completo.</li>
@@ -98,7 +98,7 @@ ul.inc{list-style:none;padding:0;margin:10px 0;font-size:.8rem}ul.inc li{display
 
 <script>
 /* ====== CONFIGURA ESTO ====== */
-const WHATSAPP = "8448588174";   // tu número con lada país: 52 + 10 dígitos
+const WHATSAPP = "528448588174";   // tu número con lada país: 52 + 10 dígitos
 const VENDEDOR = "Hola";            // saludo inicial del mensaje
 /* ============================ */
 
@@ -189,18 +189,18 @@ function showItem(kind,id){
   if(kind==="i"){const i=BY[id];title=i[1];price=i[2];s=st(id);imgs=[...Array(i[4])].map((_,k)=>`img/${id}-${k+1}.jpg`);label=`No. ${id} (${title})`;}
   else{const l=LOTS.find(x=>x[0]===id);title=l[1];price=l[2];s=lotSt(l);imgs=l[3].slice(0,6).map(n=>`img/${n}-1.jpg`);label=`Lote ${id} (${title})`;old=`<span class="old">${money(apart(l))}</span>`;
     extra=`<ul class="inc">${l[3].map(n=>{const x=BY[n],q=st(n).s;return `<li><span>No. ${n} · ${x[1]}${q!=="disponible"?` <small>(${LBL[q]})</small>`:""}</span><b>${money(x[2])}</b></li>`}).join("")}</ul>`;}
-  const min=Math.ceil(price*0.8), dead=s.s==="vendido"||s.s==="roto", col=s.s==="disponible"?"ok":s.s==="oferta"?"wait":"sold";
+  const min=kind==="l"?price:0, dead=s.s==="vendido"||s.s==="roto", col=s.s==="disponible"?"ok":s.s==="oferta"?"wait":"sold";
   d.innerHTML=`<button class="x" onclick="dlg.close()">✕</button><div class="slides">${imgs.map(u=>`<img src="${u}" alt="">`).join("")}</div>
   <div class="body"><h3>${title}</h3><div class="price">${money(price)}${old} <span class="st" style="position:static;color:#fff;background:var(--${col})">${LBL[s.s]}</span></div>
   ${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/price*100)}% del precio</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}${extra}
-  <div class="row">${s.of>=price?"":`<button class="btn" id="b1" ${dead?"disabled":""}>Ofrecer ${money(price)} (100%)</button>`}<button class="btn alt" id="b2" ${dead?"disabled":""}>${s.of?"Ofrecer más de "+money(s.of):"Ofrecer otra cantidad"}</button></div>
-  <div class="offer" id="of"><input id="nm" placeholder="Tu nombre"><input id="am" type="number" inputmode="numeric" placeholder="Tu oferta en MXN (mínimo ${money(min)})"><div class="err" id="er"></div><button class="btn" id="go">Enviar oferta por WhatsApp</button></div>
+  <div class="row">${s.of>=price?"":`<button class="btn" id="b1" ${dead?"disabled":""}>Ofrecer ${money(price)} (100%)</button>`}<button class="btn alt" id="b2" ${dead?"disabled":""}>${s.of?"Ofrecer más de "+money(s.of):(kind==="l"?"Ofrecer una cantidad mayor":"Ofrecer otra cantidad")}</button></div>
+  <div class="offer" id="of"><input id="nm" placeholder="Tu nombre"><input id="am" type="number" inputmode="numeric" placeholder="Tu oferta en MXN${min?" (mínimo "+money(min)+")":""}"><div class="err" id="er"></div><button class="btn" id="go">Enviar oferta por WhatsApp</button></div>
   <div class="foot" style="margin-top:12px">Tu oferta no aparta el producto. La compra se concreta hasta que el vendedor entregue la pieza y reciba el efectivo.</div></div>`;
   const send=(a,n)=>open_wa(`${VENDEDOR}, soy ${n||"un comprador"}. Dejo mi oferta de ${money(a)} por ${label} (precio ${money(price)}). Entiendo que la compra se concreta hasta que entregues el producto y recibas el efectivo.`);
   if($("#b1"))$("#b1").onclick=()=>{if(s.of>=price)return;send(price,"")};
   $("#b2").onclick=()=>$("#of").classList.add("show");
   $("#go").onclick=()=>{const a=+$("#am").value,er=$("#er");if(!a)return $("#am").focus();
-    const msg=a<min?`No se reciben ofertas menores al 80% (${money(min)}).`:(s.of&&a<=s.of?`Tu oferta debe ser mayor a ${money(s.of)}.`:"");
+    const msg=a<min?`Los lotes ya incluyen descuento: la oferta mínima es ${money(min)}.`:s.of&&a<=s.of?`Tu oferta debe ser mayor a ${money(s.of)}.`:"";
     if(msg){er.textContent=msg;er.style.display="block";return}er.style.display="none";send(a,$("#nm").value)};
   d.showModal();
 }
