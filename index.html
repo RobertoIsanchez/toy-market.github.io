@@ -212,7 +212,7 @@ function showItem(kind,id){
   ${dead?"":`<div class="row" style="margin-top:8px"><button class="btn alt" id="b3">${SEL.has(kind+id)?"Quitar de mi selección":"Agregar a mi selección (varias piezas)"}</button></div>`}
   <div class="offer" id="of"><input id="nm" placeholder="Tu nombre"><input id="am" type="number" inputmode="numeric" placeholder="Tu oferta en MXN${min?" (mínimo "+money(min)+")":""}"><div class="err" id="er"></div><button class="btn" id="go">Enviar oferta por WhatsApp</button></div>
   <div class="foot" style="margin-top:12px">Tu oferta no aparta el producto. La compra se concreta hasta que el vendedor entregue la pieza y reciba el efectivo.</div></div>`;
-  const send=(a,n)=>open_wa(`${VENDEDOR}, soy ${n||"un comprador"}. Dejo mi oferta de ${money(a)} por ${label} (precio ${money(price)}). Entiendo que la compra se concreta hasta que entregues el producto y recibas el efectivo.`);
+  const send=(a,n)=>open_wa(`${VENDEDOR}, soy ${n||"un comprador"}. Dejo mi oferta de ${money(a)} por ${label} (precio ${money(price)}).`);
   if($("#b1"))$("#b1").onclick=()=>{if(s.of>=price)return;send(price,"")};
   if($("#b3"))$("#b3").onclick=()=>{toggle(kind+id);d.close()};
   $("#b2").onclick=()=>$("#of").classList.add("show");
