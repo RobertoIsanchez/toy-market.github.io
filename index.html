@@ -56,6 +56,16 @@ h1{margin:0;font-size:1.7rem;letter-spacing:-.02em}.sub{margin:2px 0 0;color:var
 .how{display:grid;grid-template-columns:1fr;gap:8px;margin-top:16px}@media(min-width:760px){.how{grid-template-columns:repeat(3,1fr)}}
 .how div{background:#f3f1f7;border-radius:14px;padding:11px 14px;font-size:.76rem;line-height:1.4}.how b{display:block;font-size:.8rem;margin-bottom:2px}
 .rules{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:.76rem;line-height:1.5}.rules summary{font-weight:700;font-size:.82rem;cursor:pointer}.rules ul{margin:8px 0 0;padding-left:18px}.rules li{margin:4px 0}
+body.hasbar{padding-bottom:96px}
+.sel{position:absolute;top:8px;left:8px;z-index:2;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(23,23,26,.55);color:#fff;font:700 1rem/1 Poppins,sans-serif;cursor:pointer;display:grid;place-items:center}
+.sel.on{background:#17171a}.card.picked{outline:3px solid #17171a}
+.bar2{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,94vw);background:#17171a;color:#fff;border-radius:18px;padding:10px 12px 10px 16px;display:none;align-items:center;gap:10px;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:.82rem;line-height:1.3}
+.bar2 div{flex:1}.bar2 span{color:#c9c9d2;font-size:.74rem}.bar2 .btn{background:#fff;color:#17171a}.bar2 .chip{background:transparent;color:#fff;border-color:#555}
+.mode{display:flex;gap:14px;margin:10px 0;font-size:.8rem;flex-wrap:wrap}
+.pi,#tot,#cnm{padding:9px;border:1px solid #d8d6de;border-radius:10px;font:inherit;width:96px}#tot,#cnm{width:100%}
+.rm{border:0;background:#eee;border-radius:50%;width:24px;height:24px;cursor:pointer}
+.sumr{background:#f3f1f7;border-radius:12px;padding:10px 12px;font-size:.82rem;margin:8px 0}
+.warn{font-size:.72rem;color:var(--wait);margin:6px 0}
 .err{color:var(--sold);font-size:.74rem;display:none}
 .note{font-size:.72rem;color:var(--wait);margin-top:4px}
 dialog{border:0;border-radius:24px;padding:0;width:min(520px,94vw);max-height:92vh;background:#fff;color:var(--ink)}
@@ -95,6 +105,7 @@ ul.inc{list-style:none;padding:0;margin:10px 0;font-size:.8rem}ul.inc li{display
   <div class="sec" id="lotes"><div><h2>Lotes con descuento</h2><p>Compra varias piezas juntas y ahorra. Si una pieza ya se vendió, el lote se marca como no disponible.</p></div></div>
   <div class="lots" id="lots"></div>
   </div></div>
+<div class="bar2" id="bar"></div>
 <dialog id="dlg"></dialog>
 
 <script>
@@ -173,23 +184,23 @@ function lotSt(l){
 }
 const apart=l=>l[3].reduce((a,n)=>a+BY[n][2],0);
 
-function render(){
+function render0(){
   const c={disponible:0,oferta:0,vendido:0,revision:0};ITEMS.forEach(i=>c[st(i[0]).s]=(c[st(i[0]).s]||0)+1);
   $("#stats").innerHTML=`<div class="stat s1"><b>${c.disponible}</b><span>Disponibles</span></div><div class="stat s2"><b>${c.oferta}</b><span>Con oferta</span></div><div class="stat s3"><b>${c.vendido}</b><span>Vendidos</span></div>${c.revision?`<div class="stat s4"><b>${c.revision}</b><span>En revisión</span></div>`:""}`;
   $("#chips").innerHTML=Object.entries(CATS).map(([k,v])=>`<button class="chip ${cat===k?"on":""}" data-c="${k}">${v}</button>`).join("")
    +`<button class="chip ${onlyAvail?"on":""}" data-a="1">Solo disponibles</button>`;
   $("#lots").innerHTML=LOTS.filter(l=>!onlyAvail||lotSt(l).s==="disponible").map(l=>{
     const s=lotSt(l),sep=apart(l),pct=Math.round((1-l[2]/sep)*100);
-    return `<div class="card lot ${s.s}" data-l="${l[0]}"><div class="ph"><div class="thumbs">${l[3].slice(0,3).map(n=>`<img loading="lazy" src="img/${n}-1.jpg" alt="">`).join("")}</div><span class="st">${LBL[s.s]}</span></div>
+    return `<div class="card lot ${s.s}${SEL.has("l"+l[0])?" picked":""}" data-l="${l[0]}"><div class="ph">${sb("l"+l[0],s)}<div class="thumbs">${l[3].slice(0,3).map(n=>`<img loading="lazy" src="img/${n}-1.jpg" alt="">`).join("")}</div><span class="st">${LBL[s.s]}</span></div>
     <div class="info"><b>${l[1]}</b><div class="price">${money(l[2])}<span class="old">${money(sep)}</span><span class="save">-${pct}%</span></div><div style="font-size:.72rem;color:var(--mute)">${l[3].length} piezas</div>${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/l[2]*100)}%</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}</div></div>`}).join("");
   $("#grid").innerHTML=ITEMS.filter(i=>(cat==="all"||i[3]===cat)&&(!onlyAvail||st(i[0]).s==="disponible")).map(i=>{
     const s=st(i[0]);
-    return `<div class="card c-${i[3]} ${s.s}" data-i="${i[0]}"><div class="ph"><img loading="lazy" src="img/${i[0]}-1.jpg" alt="${i[1]}"><span class="no">No. ${i[0]}</span><span class="st">${LBL[s.s]}</span></div>
+    return `<div class="card c-${i[3]} ${s.s}${SEL.has("i"+i[0])?" picked":""}" data-i="${i[0]}"><div class="ph"><img loading="lazy" src="img/${i[0]}-1.jpg" alt="${i[1]}"><span class="no">No. ${i[0]}</span>${sb("i"+i[0],s)}<span class="st">${LBL[s.s]}</span></div>
     <div class="info"><b>${i[1]}</b><div class="price">${money(i[2])}</div>${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/i[2]*100)}%</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}</div></div>`}).join("");
 }
 
 function showItem(kind,id){
-  const d=$("#dlg"); let title,price,s,imgs,extra="",label,old="";
+  const d=$("#dlg");d.oninput=d.onchange=null; let title,price,s,imgs,extra="",label,old="";
   if(kind==="i"){const i=BY[id];title=i[1];price=i[2];s=st(id);imgs=[...Array(i[4])].map((_,k)=>`img/${id}-${k+1}.jpg`);label=`No. ${id} (${title})`;}
   else{const l=LOTS.find(x=>x[0]===id);title=l[1];price=l[2];s=lotSt(l);imgs=l[3].slice(0,6).map(n=>`img/${n}-1.jpg`);label=`Lote ${id} (${title})`;old=`<span class="old">${money(apart(l))}</span>`;
     extra=`<ul class="inc">${l[3].map(n=>{const x=BY[n],q=st(n).s;return `<li><span>No. ${n} · ${x[1]}${q!=="disponible"?` <small>(${LBL[q]})</small>`:""}</span><b>${money(x[2])}</b></li>`}).join("")}</ul>`;}
@@ -198,19 +209,69 @@ function showItem(kind,id){
   <div class="body"><h3>${title}</h3><div class="price">${money(price)}${old} <span class="st" style="position:static;color:#fff;background:var(--${col})">${LBL[s.s]}</span></div>
   ${s.of?`<div class="ofr">Mejor oferta: ${money(s.of)} · ${Math.round(s.of/price*100)}% del precio</div>`:""}${s.nota?`<div class="note">${s.nota}</div>`:""}${s.s==="revision"?`<div class="note" style="color:var(--rev)">Este producto está en revisión (por ejemplo, para verificar que funcione). Por ahora no recibe ofertas.</div>`:""}${extra}
   <div class="row">${s.of>=price?"":`<button class="btn" id="b1" ${dead?"disabled":""}>Ofrecer ${money(price)} (100%)</button>`}<button class="btn alt" id="b2" ${dead?"disabled":""}>${s.of?"Ofrecer más de "+money(s.of):(kind==="l"?"Ofrecer una cantidad mayor":"Ofrecer otra cantidad")}</button></div>
+  ${dead?"":`<div class="row" style="margin-top:8px"><button class="btn alt" id="b3">${SEL.has(kind+id)?"Quitar de mi selección":"Agregar a mi selección (varias piezas)"}</button></div>`}
   <div class="offer" id="of"><input id="nm" placeholder="Tu nombre"><input id="am" type="number" inputmode="numeric" placeholder="Tu oferta en MXN${min?" (mínimo "+money(min)+")":""}"><div class="err" id="er"></div><button class="btn" id="go">Enviar oferta por WhatsApp</button></div>
   <div class="foot" style="margin-top:12px">Tu oferta no aparta el producto. La compra se concreta hasta que el vendedor entregue la pieza y reciba el efectivo.</div></div>`;
   const send=(a,n)=>open_wa(`${VENDEDOR}, soy ${n||"un comprador"}. Dejo mi oferta de ${money(a)} por ${label} (precio ${money(price)}). Entiendo que la compra se concreta hasta que entregues el producto y recibas el efectivo.`);
   if($("#b1"))$("#b1").onclick=()=>{if(s.of>=price)return;send(price,"")};
+  if($("#b3"))$("#b3").onclick=()=>{toggle(kind+id);d.close()};
   $("#b2").onclick=()=>$("#of").classList.add("show");
   $("#go").onclick=()=>{const a=+$("#am").value,er=$("#er");if(!a)return $("#am").focus();
     const msg=a<min?`Los lotes ya incluyen descuento: la oferta mínima es ${money(min)}.`:s.of&&a<=s.of?`Tu oferta debe ser mayor a ${money(s.of)}.`:"";
     if(msg){er.textContent=msg;er.style.display="block";return}er.style.display="none";send(a,$("#nm").value)};
   d.showModal();
 }
+
+/* ===== selección múltiple y oferta combinada ===== */
+const SEL=new Set();
+const selObj=k=>{const n=+k.slice(1);if(k[0]==="i"){const i=BY[n];return {k,t:"No. "+n+" · "+i[1],p:i[2],s:st(n),lot:0,ids:[n]}}
+  const l=LOTS.find(x=>x[0]===n);return {k,t:"Lote "+n+" · "+l[1],p:l[2],s:lotSt(l),lot:1,ids:l[3]}};
+const avail=o=>o.s.s==="disponible"||o.s.s==="oferta";
+const sb=(k,o)=>avail({s:o})?`<button class="sel ${SEL.has(k)?"on":""}" data-s="${k}" aria-label="Seleccionar">${SEL.has(k)?"✓":"+"}</button>`:"";
+function toggle(k){SEL.has(k)?SEL.delete(k):SEL.add(k);render()}
+function render(){[...SEL].forEach(k=>{if(!avail(selObj(k)))SEL.delete(k)});render0();bar()}
+function bar(){const b=$("#bar"),it=[...SEL].map(selObj);document.body.classList.toggle("hasbar",it.length>0);if(!it.length){b.style.display="none";return}
+  b.style.display="flex";b.innerHTML=`<div><b>${it.length} seleccionado${it.length>1?"s":""}</b><br><span>Pido ${money(it.reduce((a,o)=>a+o.p,0))}</span></div><button class="chip" data-clr="1">Limpiar</button><button class="btn" data-cart="1" style="flex:none;min-width:0;padding:10px 16px">Armar mi oferta</button>`}
+function showCart(){
+  const d=$("#dlg"),it=[...SEL].map(selObj).filter(avail);if(!it.length){d.close();return}
+  const ask=it.reduce((a,o)=>a+o.p,0),lotsMin=it.filter(o=>o.lot).reduce((a,o)=>a+o.p,0),floor=it.reduce((a,o)=>a+(o.s.of||0),0);
+  const dup=[];it.filter(o=>o.lot).forEach(o=>it.forEach(q=>{if(q!==o&&q.ids.some(n=>o.ids.includes(n)))dup.push(`${o.t.split(" · ")[0]} incluye piezas de ${q.t.split(" · ")[0]}`)}));
+  d.innerHTML=`<button class="x" onclick="dlg.close()">✕</button><div class="body"><h3>Mi oferta</h3><div style="font-size:.78rem;color:var(--mute)">Cambia el precio de cada una o ofrece un total por todas.</div>
+  <div class="mode"><label><input type="radio" name="md" value="p" checked> Precio por pieza</label><label><input type="radio" name="md" value="t"> Un total por todo</label></div>
+  <ul class="inc" id="cl">${it.map(o=>`<li><span>${o.t}<br><small>Pido ${money(o.p)}${o.s.of?` · mejor oferta ${money(o.s.of)}`:""}</small></span><span style="white-space:nowrap"><input class="pi" data-k="${o.k}" type="number" inputmode="numeric" value="${o.p}"> <button class="rm" data-r="${o.k}" aria-label="Quitar">✕</button></span></li>`).join("")}</ul>
+  <div id="tw" style="display:none"><input id="tot" type="number" inputmode="numeric" placeholder="Tu oferta total por todo (MXN)"></div>
+  <div class="sumr">Pido: <b>${money(ask)}</b> · Tu oferta: <b id="so"></b></div>
+  ${dup.length?`<div class="warn">Ojo: ${[...new Set(dup)].join("; ")}. Quita una para no duplicar.</div>`:""}
+  <input id="cnm" placeholder="Tu nombre" style="margin-top:6px"><div class="err" id="er"></div>
+  <button class="btn" id="go" style="width:100%;margin-top:10px">Enviar oferta por WhatsApp</button>
+  <div style="margin-top:10px;font-size:.72rem;color:var(--mute)">Tu oferta no aparta nada. La compra se concreta hasta que el vendedor entregue y reciba el efectivo.</div></div>`;
+  const mode=()=>d.querySelector('input[name=md]:checked').value, val=el=>+el.value||0;
+  const total=()=>mode()==="t"?val($("#tot")):[...d.querySelectorAll(".pi")].reduce((a,e)=>a+val(e),0);
+  const calc=()=>{if(!$("#so"))return;$("#so").textContent=total()?`${money(total())} (${Math.round(total()/ask*100)}%)`:"—"};
+  d.oninput=calc;d.onchange=()=>{const t=mode()==="t";$("#tw").style.display=t?"block":"none";d.querySelectorAll(".pi").forEach(e=>e.disabled=t);calc()};calc();
+  $("#go").onclick=()=>{const er=$("#er"),t=mode()==="t",bad=m=>{er.textContent=m;er.style.display="block"};let lines="";
+    if(t){const v=val($("#tot"));if(!v)return $("#tot").focus();
+      if(lotsMin&&v<lotsMin)return bad(`Incluye lotes: tu total debe ser al menos ${money(lotsMin)} (los lotes ya traen descuento).`);
+      if(floor&&v<=floor)return bad(`Ya hay ofertas por estas piezas que suman ${money(floor)}; ofrece más.`);
+      lines=it.map(o=>`• ${o.t} (pido ${money(o.p)})`).join("\n")+`\nOferta TOTAL por todo: ${money(v)} (pido ${money(ask)} en total)`;
+    }else{const rows=[...d.querySelectorAll(".pi")];
+      for(const e of rows){const o=it.find(x=>x.k===e.dataset.k),v=val(e);
+        if(!v)return bad(`Escribe tu oferta para ${o.t.split(" · ")[0]}.`);
+        if(o.lot&&v<o.p)return bad(`${o.t.split(" · ")[0]}: los lotes ya incluyen descuento, mínimo ${money(o.p)}.`);
+        if(o.s.of&&v<=o.s.of)return bad(`${o.t.split(" · ")[0]}: debe ser mayor a ${money(o.s.of)}.`)}
+      lines=rows.map(e=>{const o=it.find(x=>x.k===e.dataset.k);return `• ${o.t}: pido ${money(o.p)}, ofrezco ${money(val(e))}`}).join("\n")+`\nTotal pedido: ${money(ask)}\nMi oferta total: ${money(total())}`}
+    er.style.display="none";
+    open_wa(`${VENDEDOR}, soy ${$("#cnm").value||"un comprador"}. Mi oferta:\n${lines}\nEntiendo que la compra se concreta hasta que entregues los productos y recibas el efectivo.`)};
+  if(!d.open)d.showModal();
+}
 const open_wa=t=>window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(t)}`,"_blank");
 
 document.addEventListener("click",e=>{
+  const sl=e.target.closest("[data-s]"),rm=e.target.closest("[data-r]");
+  if(sl){toggle(sl.dataset.s);return}
+  if(rm){SEL.delete(rm.dataset.r);render();showCart();return}
+  if(e.target.closest("[data-cart]")){showCart();return}
+  if(e.target.closest("[data-clr]")){SEL.clear();render();return}
   const c=e.target.closest("[data-c]"),a=e.target.closest("[data-a]"),i=e.target.closest("[data-i]"),l=e.target.closest("[data-l]");
   if(c){cat=c.dataset.c;render();paint()}else if(a){onlyAvail=!onlyAvail;render();paint()}
   else if(i)showItem("i",+i.dataset.i);else if(l)showItem("l",+l.dataset.l);
